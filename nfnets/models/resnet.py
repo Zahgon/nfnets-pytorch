@@ -52,13 +52,12 @@ activation_fn = {
 
 def conv3x3(in_planes: int, out_planes: int, stride: int = 1, groups: int = 1, dilation: int = 1, base_conv: nn.Conv2d = ScaledStdConv2d) -> nn.Conv2d:
     """3x3 convolution with padding"""
-    return base_conv(in_planes, out_planes, kernel_size=3, stride=stride,
-                     padding=dilation, groups=groups, bias=False, dilation=dilation)
+    pass
 
 
 def conv1x1(in_planes: int, out_planes: int, stride: int = 1, base_conv: nn.Conv2d = ScaledStdConv2d) -> nn.Conv2d:
     """1x1 convolution"""
-    return base_conv(in_planes, out_planes, kernel_size=1, stride=stride, bias=False)
+    pass
 
 
 class BasicBlock(nn.Module):
@@ -100,22 +99,7 @@ class BasicBlock(nn.Module):
         self.beta = beta
 
     def forward(self, x: Tensor) -> Tensor:
-        identity = x
-        
-        out = activation_fn[self.activation](x=x) * self.beta
-
-        out = self.conv1(out)
-        out = self.act(x=out)
-
-        out = self.conv2(out)
-
-        if self.downsample is not None:
-            identity = self.downsample(x)
-
-        out *= self.alpha
-        out += identity
-
-        return out
+        pass
 
 
 class Bottleneck(nn.Module):
@@ -163,25 +147,7 @@ class Bottleneck(nn.Module):
         
 
     def forward(self, x: Tensor) -> Tensor:
-        identity = x
-        
-        out = activation_fn[self.activation](x) * self.beta
-
-        out = self.conv1(out)
-        out = self.act(x=out)
-
-        out = self.conv2(out)
-        out = self.act(x=out)
-
-        out = self.conv3(out)
-
-        if self.downsample is not None:
-            identity = self.downsample(x)
-
-        out *= self.alpha
-        out += identity
-
-        return out
+        pass
 
 
 class NFResNet(nn.Module):
@@ -249,48 +215,14 @@ class NFResNet(nn.Module):
 
     def _make_layer(self, block: Type[Union[BasicBlock, Bottleneck]], planes: int, blocks: int,
                     stride: int = 1, dilate: bool = False, alpha: float = 0.2, beta: float = 1.0, activation: str = 'relu', base_conv: nn.Conv2d = ScaledStdConv2d) -> nn.Sequential:
-        downsample = None
-        previous_dilation = self.dilation
-        if dilate:
-            self.dilation *= stride
-            stride = 1
-        if stride != 1 or self.inplanes != planes * block.expansion:
-            downsample = nn.Sequential(
-                conv1x1(self.inplanes, planes * block.expansion,
-                        stride, base_conv=base_conv),
-            )
-
-        layers = []
-        layers.append(block(self.inplanes, planes, stride, downsample, self.groups,
-                            self.base_width, previous_dilation, alpha=alpha, beta=beta, activation=activation, base_conv=base_conv))
-        self.inplanes = planes * block.expansion
-        for _ in range(1, blocks):
-            layers.append(block(self.inplanes, planes, groups=self.groups,
-                                base_width=self.base_width, dilation=self.dilation,
-                                alpha=alpha, beta=beta, activation=activation,
-                                base_conv=base_conv))
-
-        return nn.Sequential(*layers)
+        pass
 
     def _forward_impl(self, x: Tensor) -> Tensor:
         # See note [TorchScript super()]
-        x = self.conv1(x)
-        x = self.relu(x)
-        x = self.maxpool(x)
-
-        x = self.layer1(x)
-        x = self.layer2(x)
-        x = self.layer3(x)
-        x = self.layer4(x)
-
-        x = self.avgpool(x)
-        x = torch.flatten(x, 1)
-        x = self.fc(x)
-
-        return x
+        pass
 
     def forward(self, x: Tensor) -> Tensor:
-        return self._forward_impl(x)
+        pass
 
 
 def _nf_resnet(
@@ -326,8 +258,7 @@ def nf_resnet34(alpha: float = 0.2, beta: float = 1.0, activation: str = 'relu',
         pretrained (bool): If True, returns a model pre-trained on ImageNet
 
     """
-    return _nf_resnet('resnet34', BasicBlock, [3, 4, 6, 3], alpha=alpha, beta=beta, activation=activation, base_conv=base_conv,
-                      ** kwargs)
+    pass
 
 
 def nf_resnet50(alpha: float = 0.2, beta: float = 1.0, activation: str = 'relu', base_conv: nn.Conv2d = ScaledStdConv2d, **kwargs: Any) -> NFResNet:
@@ -350,8 +281,7 @@ def nf_resnet101(alpha: float = 0.2, beta: float = 1.0, activation: str = 'relu'
         pretrained (bool): If True, returns a model pre-trained on ImageNet
 
     """
-    return _nf_resnet('resnet101', Bottleneck, [3, 4, 23, 3], alpha=alpha, beta=beta, activation=activation, base_conv=base_conv,
-                      ** kwargs)
+    pass
 
 
 def nf_resnet152(alpha: float = 0.2, beta: float = 1.0, activation: str = 'relu', base_conv: nn.Conv2d = ScaledStdConv2d, **kwargs: Any) -> NFResNet:
@@ -362,8 +292,7 @@ def nf_resnet152(alpha: float = 0.2, beta: float = 1.0, activation: str = 'relu'
         pretrained (bool): If True, returns a model pre-trained on ImageNet
 
     """
-    return _nf_resnet('resnet152', Bottleneck, [3, 8, 36, 3], alpha=alpha, beta=beta, activation=activation, base_conv=base_conv,
-                      ** kwargs)
+    pass
 
 
 def nf_resnext50_32x4d(alpha: float = 0.2, beta: float = 1.0, activation: str = 'relu', base_conv: nn.Conv2d = ScaledStdConv2d, **kwargs: Any) -> NFResNet:
@@ -374,10 +303,7 @@ def nf_resnext50_32x4d(alpha: float = 0.2, beta: float = 1.0, activation: str = 
         pretrained (bool): If True, returns a model pre-trained on ImageNet
 
     """
-    kwargs['groups'] = 32
-    kwargs['width_per_group'] = 4
-    return _nf_resnet('resnext50_32x4d', Bottleneck, [3, 4, 6, 3],
-                      alpha=alpha, beta=beta, activation=activation, base_conv=base_conv, **kwargs)
+    pass
 
 
 def nf_resnext101_32x8d(alpha: float = 0.2, beta: float = 1.0, activation: str = 'relu', base_conv: nn.Conv2d = ScaledStdConv2d, **kwargs: Any) -> NFResNet:
@@ -388,10 +314,7 @@ def nf_resnext101_32x8d(alpha: float = 0.2, beta: float = 1.0, activation: str =
         pretrained (bool): If True, returns a model pre-trained on ImageNet
 
     """
-    kwargs['groups'] = 32
-    kwargs['width_per_group'] = 8
-    return _nf_resnet('resnext101_32x8d', Bottleneck, [3, 4, 23, 3],
-                      alpha=alpha, beta=beta, activation=activation, base_conv=base_conv, **kwargs)
+    pass
 
 
 def nf_wide_resnet50_2(alpha: float = 0.2, beta: float = 1.0, activation: str = 'relu', base_conv: nn.Conv2d = ScaledStdConv2d, **kwargs: Any) -> NFResNet:
@@ -406,9 +329,7 @@ def nf_wide_resnet50_2(alpha: float = 0.2, beta: float = 1.0, activation: str = 
         pretrained (bool): If True, returns a model pre-trained on ImageNet
 
     """
-    kwargs['width_per_group'] = 64 * 2
-    return _nf_resnet('wide_nf_resnet50_2', Bottleneck, [3, 4, 6, 3],
-                      alpha=alpha, beta=beta, activation=activation, base_conv=base_conv, **kwargs)
+    pass
 
 
 def nf_wide_resnet101_2(alpha: float = 0.2, beta: float = 1.0, activation: str = 'relu', base_conv: nn.Conv2d = ScaledStdConv2d, **kwargs: Any) -> NFResNet:
@@ -423,6 +344,4 @@ def nf_wide_resnet101_2(alpha: float = 0.2, beta: float = 1.0, activation: str =
         pretrained (bool): If True, returns a model pre-trained on ImageNet
 
     """
-    kwargs['width_per_group'] = 64 * 2
-    return _nf_resnet('wide_nf_resnet101_2', Bottleneck, [3, 4, 23, 3],
-                      alpha=alpha, beta=beta, activation=activation, base_conv=base_conv, **kwargs)
+    pass

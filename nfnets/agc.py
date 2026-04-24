@@ -64,29 +64,7 @@ class AGC(optim.Optimizer):
             closure (callable, optional): A closure that reevaluates the model
                 and returns the loss.
         """
-        loss = None
-        if closure is not None:
-            with torch.enable_grad():
-                loss = closure()
-
-        for group in self.agc_params:
-            for p in group['params']:
-                if p.grad is None:
-                    continue
-
-                param_norm = torch.max(unitwise_norm(
-                    p.detach()), torch.tensor(self.eps).to(p.device))
-                grad_norm = unitwise_norm(p.grad.detach())
-                max_norm = param_norm * self.clipping
-
-                trigger = grad_norm > max_norm
-
-                clipped_grad = p.grad * \
-                    (max_norm / torch.max(grad_norm,
-                                          torch.tensor(1e-6).to(grad_norm.device)))
-                p.grad.detach().data.copy_(torch.where(trigger, clipped_grad, p.grad))
-
-        return self.optim.step(closure)
+        pass
 
     def zero_grad(self, set_to_none: bool = False):
         r"""Sets the gradients of all optimized :class:`torch.Tensor` s to zero.
@@ -103,14 +81,4 @@ class AGC(optim.Optimizer):
                 (in one case it does the step with a gradient of 0 and in the other it skips
                 the step altogether).
         """
-        for group in self.agc_params:
-            for p in group['params']:
-                if p.grad is not None:
-                    if set_to_none:
-                        p.grad = None
-                    else:
-                        if p.grad.grad_fn is not None:
-                            p.grad.detach_()
-                        else:
-                            p.grad.requires_grad_(False)
-                        p.grad.zero_()
+        pass

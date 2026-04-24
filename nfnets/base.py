@@ -109,18 +109,10 @@ class WSConv1d(nn.Conv1d):
             self.weight.size()[0], requires_grad=True))
 
     def standardize_weight(self, eps):
-        mean = torch.mean(self.weight, dim=(1, 2), keepdims=True)
-        var = torch.std(self.weight, dim=(1, 2), keepdims=True, unbiased=False) ** 2
-        fan_in = torch.prod(torch.tensor(self.weight.shape))
-
-        scale = torch.rsqrt(torch.max(
-            var * fan_in, torch.tensor(eps).to(var.device))) * self.gain.view_as(var).to(var.device)
-        shift = mean * scale
-        return self.weight * scale - shift
+        pass
 
     def forward(self, input, eps=1e-4):
-        weight = self.standardize_weight(eps)
-        return F.conv1d(input, weight, self.bias, self.stride, self.padding, self.dilation, self.groups)
+        pass
 
 
 class WSConv2d(nn.Conv2d):
@@ -267,18 +259,10 @@ class WSConv2d(nn.Conv2d):
             self.weight.size(0), requires_grad=True))
 
     def standardize_weight(self, eps):
-        mean = torch.mean(self.weight, dim=(1, 2, 3), keepdims=True)
-        var = torch.std(self.weight, dim=(1, 2, 3), keepdims=True) ** 2
-        fan_in = torch.prod(torch.tensor(self.weight.shape[1:]))
-
-        scale = torch.rsqrt(torch.max(
-            var * fan_in, torch.tensor(eps).to(var.device))) * self.gain.view_as(var).to(var.device)
-        shift = mean * scale
-        return self.weight * scale - shift
+        pass
 
     def forward(self, input, eps=1e-4):
-        weight = self.standardize_weight(eps)
-        return F.conv2d(input, weight, self.bias, self.stride, self.padding, self.dilation, self.groups)
+        pass
 
 
 class WSConvTranspose2d(nn.ConvTranspose2d):
@@ -432,18 +416,10 @@ class WSConvTranspose2d(nn.ConvTranspose2d):
             self.weight.size(0), requires_grad=True))
 
     def standardize_weight(self, eps):
-        mean = torch.mean(self.weight, dim=(1, 2, 3), keepdims=True)
-        var = torch.std(self.weight, dim=(1, 2, 3), keepdims=True) ** 2
-        fan_in = torch.prod(torch.tensor(self.weight.shape[1:]))
-
-        scale = torch.rsqrt(torch.max(
-            var * fan_in, torch.tensor(eps).to(var.device))) * self.gain.view_as(var).to(var.device)
-        shift = mean * scale
-        return self.weight * scale - shift
+        pass
 
     def forward(self, input: Tensor, output_size: Optional[List[int]] = None, eps: float = 1e-4) -> Tensor:
-        weight = self.standardize_weight(eps)
-        return F.conv_transpose2d(input, weight, self.bias, self.stride, self.padding, self.output_padding, self.groups, self.dilation)
+        pass
 
 
 class ScaledStdConv2d(nn.Conv2d):
@@ -468,18 +444,7 @@ class ScaledStdConv2d(nn.Conv2d):
         self.use_layernorm = use_layernorm
 
     def get_weight(self):
-        if self.use_layernorm:
-            weight = self.scale * \
-                F.layer_norm(self.weight, self.weight.shape[1:], eps=self.eps)
-        else:
-            mean = torch.mean(
-                self.weight, dim=[1, 2, 3], keepdim=True)
-            std = torch.std(
-                self.weight, dim=[1, 2, 3], keepdim=True, unbiased=False)
-            weight = self.scale * (self.weight - mean) / (std + self.eps)
-        if self.gain is not None:
-            weight = weight * self.gain
-        return weight
+        pass
 
     def forward(self, x):
-        return F.conv2d(x, self.get_weight(), self.bias, self.stride, self.padding, self.dilation, self.groups)
+        pass

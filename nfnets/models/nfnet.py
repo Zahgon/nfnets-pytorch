@@ -22,11 +22,7 @@ class SqueezeExcite(nn.Module):
     super(SqueezeExcite, self).__init__()
     
   def forward(self, x):
-    h = torch.mean(x, [2,3])
-    h = self.fc0(h)
-    h = self.fc1(self.activation(h))
-    
-    return h.expand_as(x)
+    pass
   
   
 class NFBlock(nn.Module):
