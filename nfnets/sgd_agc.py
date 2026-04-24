@@ -61,29 +61,10 @@ class SGD_AGC(Optimizer):
 
     def __init__(self, params, lr=required, momentum=0, dampening=0,
                  weight_decay=0, nesterov=False, clipping=1e-2, eps=1e-3):
-        if lr is not required and lr < 0.0:
-            raise ValueError("Invalid learning rate: {}".format(lr))
-        if momentum < 0.0:
-            raise ValueError("Invalid momentum value: {}".format(momentum))
-        if weight_decay < 0.0:
-            raise ValueError(
-                "Invalid weight_decay value: {}".format(weight_decay))
-        if clipping < 0.0:
-            raise ValueError("Invalid clipping value: {}".format(clipping))
-        if eps < 0.0:
-            raise ValueError("Invalid eps value: {}".format(eps))
-
-        defaults = dict(lr=lr, momentum=momentum, dampening=dampening,
-                        weight_decay=weight_decay, nesterov=nesterov, clipping=clipping, eps=eps)
-        if nesterov and (momentum <= 0 or dampening != 0):
-            raise ValueError(
-                "Nesterov momentum requires a momentum and zero dampening")
-        super(SGD_AGC, self).__init__(params, defaults)
+        raise NotImplementedError
 
     def __setstate__(self, state):
-        super(SGD_AGC, self).__setstate__(state)
-        for group in self.param_groups:
-            group.setdefault('nesterov', False)
+        raise NotImplementedError
 
     @torch.no_grad()
     def step(self, closure=None):

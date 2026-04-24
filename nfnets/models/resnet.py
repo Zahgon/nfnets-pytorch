@@ -77,26 +77,7 @@ class BasicBlock(nn.Module):
         activation: str = 'relu',
         base_conv: nn.Conv2d = ScaledStdConv2d
     ) -> None:
-        super(BasicBlock, self).__init__()
-        if groups != 1 or base_width != 64:
-            raise ValueError(
-                'BasicBlock only supports groups=1 and base_width=64')
-        if dilation > 1:
-            raise NotImplementedError(
-                "Dilation > 1 not supported in BasicBlock")
-        # Both self.conv1 and self.downsample layers downsample the input when stride != 1
-        self.conv1 = conv3x3(inplanes, planes, stride, base_conv=base_conv)
-        self.activation = activation
-        
-        if activation not in ignore_inplace:
-            self.act = partial(activation_fn[activation], inplace=True)
-        else:
-            self.act = partial(activation_fn[activation])
-        self.conv2 = conv3x3(planes, planes, base_conv=base_conv)
-        self.downsample = downsample
-        self.stride = stride
-        self.alpha = alpha
-        self.beta = beta
+        raise NotImplementedError
 
     def forward(self, x: Tensor) -> Tensor:
         pass
@@ -125,25 +106,7 @@ class Bottleneck(nn.Module):
         activation: str = 'relu',
         base_conv: nn.Conv2d = ScaledStdConv2d,
     ) -> None:
-        super(Bottleneck, self).__init__()
-        width = int(planes * (base_width / 64.)) * groups
-        # Both self.conv2 and self.downsample layers downsample the input when stride != 1
-        self.conv1 = conv1x1(inplanes, width, base_conv=base_conv)
-        self.conv2 = conv3x3(width, width, stride, groups,
-                             dilation, base_conv=base_conv)
-        self.conv3 = conv1x1(
-            width, planes * self.expansion, base_conv=base_conv)
-        self.relu = nn.ReLU(inplace=True)
-        self.downsample = downsample
-        self.stride = stride
-        
-        self.alpha = alpha
-        self.beta = beta
-        self.activation = activation
-        if activation not in ignore_inplace:
-            self.act = partial(activation_fn[activation], inplace=True)
-        else:
-            self.act = partial(activation_fn[activation])
+        raise NotImplementedError
         
 
     def forward(self, x: Tensor) -> Tensor:
@@ -166,52 +129,7 @@ class NFResNet(nn.Module):
         activation: str = 'relu',
         base_conv: nn.Conv2d = ScaledStdConv2d
     ) -> None:
-        super(NFResNet, self).__init__()
-        
-        assert activation in activation_fn.keys()
-
-        self.inplanes = 64
-        self.dilation = 1
-        if replace_stride_with_dilation is None:
-            # each element in the tuple indicates if we should replace
-            # the 2x2 stride with a dilated convolution instead
-            replace_stride_with_dilation = [False, False, False]
-        if len(replace_stride_with_dilation) != 3:
-            raise ValueError("replace_stride_with_dilation should be None "
-                             "or a 3-element tuple, got {}".format(replace_stride_with_dilation))
-        self.groups = groups
-        self.base_width = width_per_group
-        self.conv1 = base_conv(3, self.inplanes, kernel_size=7, stride=2, padding=3,
-                               bias=False)
-        self.relu = nn.ReLU(inplace=True)
-        self.maxpool = nn.MaxPool2d(kernel_size=3, stride=2, padding=1)
-        self.layer1 = self._make_layer(
-            block, 64, layers[0], alpha=alpha, beta=beta, activation=activation, base_conv=base_conv)
-        self.layer2 = self._make_layer(block, 128, layers[1], stride=2,
-                                       dilate=replace_stride_with_dilation[0], alpha=alpha, beta=beta, activation=activation, base_conv=base_conv)
-        self.layer3 = self._make_layer(block, 256, layers[2], stride=2,
-                                       dilate=replace_stride_with_dilation[1], alpha=alpha, beta=beta, activation=activation, base_conv=base_conv)
-        self.layer4 = self._make_layer(block, 512, layers[3], stride=2,
-                                       dilate=replace_stride_with_dilation[2], alpha=alpha, beta=beta, activation=activation, base_conv=base_conv)
-        self.avgpool = nn.AdaptiveAvgPool2d((1, 1))
-        self.fc = nn.Linear(512 * block.expansion, num_classes)
-
-        for m in self.modules():
-            if isinstance(m, nn.Conv2d):
-                nn.init.kaiming_normal_(
-                    m.weight, mode='fan_in', nonlinearity='linear')
-
-        # Zero-initialize the last BN in each residual branch,
-        # so that the residual branch starts with zeros, and each residual block behaves like an identity.
-        # This improves the model by 0.2~0.3% according to https://arxiv.org/abs/1706.02677
-        if zero_init_residual:
-            for m in self.modules():
-                if isinstance(m, Bottleneck):
-                    # type: ignore[arg-type]
-                    nn.init.constant_(m.bn3.weight, 0)
-                elif isinstance(m, BasicBlock):
-                    # type: ignore[arg-type]
-                    nn.init.constant_(m.bn2.weight, 0)
+        raise NotImplementedError
 
     def _make_layer(self, block: Type[Union[BasicBlock, Bottleneck]], planes: int, blocks: int,
                     stride: int = 1, dilate: bool = False, alpha: float = 0.2, beta: float = 1.0, activation: str = 'relu', base_conv: nn.Conv2d = ScaledStdConv2d) -> nn.Sequential:
@@ -235,8 +153,7 @@ def _nf_resnet(
     base_conv: nn.Conv2d,
     **kwargs: Any
 ) -> NFResNet:
-    model = NFResNet(block, layers, alpha=alpha, beta=beta, activation=activation, base_conv=base_conv, **kwargs)
-    return model
+    raise NotImplementedError
 
 
 def nf_resnet18(alpha: float = 0.2, beta: float = 1.0, activation: str = 'relu', base_conv: nn.Conv2d = ScaledStdConv2d, **kwargs: Any) -> NFResNet:
@@ -246,8 +163,7 @@ def nf_resnet18(alpha: float = 0.2, beta: float = 1.0, activation: str = 'relu',
     Args:
         pretrained (bool): If True, returns a model pre-trained on ImageNet
     """
-    return _nf_resnet('resnet18', BasicBlock, [2, 2, 2, 2], alpha=alpha, beta=beta, activation=activation, base_conv=base_conv,
-                      **kwargs)
+    raise NotImplementedError
 
 
 def nf_resnet34(alpha: float = 0.2, beta: float = 1.0, activation: str = 'relu', base_conv: nn.Conv2d = ScaledStdConv2d, **kwargs: Any) -> NFResNet:
@@ -269,8 +185,7 @@ def nf_resnet50(alpha: float = 0.2, beta: float = 1.0, activation: str = 'relu',
         pretrained (bool): If True, returns a model pre-trained on ImageNet
 
     """
-    return _nf_resnet('resnet50', Bottleneck, [3, 4, 6, 3], alpha=alpha, beta=beta, activation=activation, base_conv=base_conv,
-                      ** kwargs)
+    raise NotImplementedError
 
 
 def nf_resnet101(alpha: float = 0.2, beta: float = 1.0, activation: str = 'relu', base_conv: nn.Conv2d = ScaledStdConv2d, **kwargs: Any) -> NFResNet:

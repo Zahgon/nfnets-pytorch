@@ -101,12 +101,7 @@ class WSConv1d(nn.Conv1d):
     """
 
     def __init__(self, in_channels, out_channels, kernel_size, stride=1, padding=0, dilation=1, groups=1, bias=True, padding_mode='zeros'):
-        super().__init__(in_channels, out_channels, kernel_size, stride=stride, padding=padding,
-                         dilation=dilation, groups=groups, bias=bias, padding_mode=padding_mode)
-
-        nn.init.kaiming_normal_(self.weight)
-        self.gain = nn.Parameter(torch.ones(
-            self.weight.size()[0], requires_grad=True))
+        raise NotImplementedError
 
     def standardize_weight(self, eps):
         pass
@@ -251,12 +246,7 @@ class WSConv2d(nn.Conv2d):
     """
 
     def __init__(self, in_channels, out_channels, kernel_size, stride=1, padding=0, dilation=1, groups=1, bias=True, padding_mode='zeros'):
-        super().__init__(in_channels, out_channels, kernel_size, stride=stride, padding=padding,
-                         dilation=dilation, groups=groups, bias=bias, padding_mode=padding_mode)
-
-        nn.init.kaiming_normal_(self.weight)
-        self.gain = nn.Parameter(torch.ones(
-            self.weight.size(0), requires_grad=True))
+        raise NotImplementedError
 
     def standardize_weight(self, eps):
         pass
@@ -408,12 +398,7 @@ class WSConvTranspose2d(nn.ConvTranspose2d):
                  bias: bool = True,
                  dilation: int = 1,
                  padding_mode: str = 'zeros'):
-        super().__init__(in_channels, out_channels, kernel_size, stride=stride, padding=padding,
-                         output_padding=output_padding, groups=groups, bias=bias, dilation=dilation, padding_mode=padding_mode)
-
-        nn.init.kaiming_normal_(self.weight)
-        self.gain = nn.Parameter(torch.ones(
-            self.weight.size(0), requires_grad=True))
+        raise NotImplementedError
 
     def standardize_weight(self, eps):
         pass
@@ -432,16 +417,7 @@ class ScaledStdConv2d(nn.Conv2d):
 
     def __init__(self, in_channels, out_channels, kernel_size, stride=1, padding=0, dilation=1, groups=1,
                  bias=True, gain=True, gamma=1.0, eps=1e-5, use_layernorm=False):
-        super().__init__(
-            in_channels, out_channels, kernel_size, stride=stride,
-            padding=padding, dilation=dilation, groups=groups, bias=bias)
-        self.gain = nn.Parameter(torch.ones(
-            self.out_channels, 1, 1, 1)) if gain else None
-        # gamma * 1 / sqrt(fan-in)
-        self.scale = gamma * self.weight[0].numel() ** -0.5
-        self.eps = eps ** 2 if use_layernorm else eps
-        # experimental, slightly faster/less GPU memory use
-        self.use_layernorm = use_layernorm
+        raise NotImplementedError
 
     def get_weight(self):
         pass

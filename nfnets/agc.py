@@ -19,40 +19,7 @@ class AGC(optim.Optimizer):
     """
 
     def __init__(self, params, optim: optim.Optimizer, clipping: float = 1e-2, eps: float = 1e-3, model=None, ignore_agc=["fc"]):
-        if clipping < 0.0:
-            raise ValueError("Invalid clipping value: {}".format(clipping))
-        if eps < 0.0:
-            raise ValueError("Invalid eps value: {}".format(eps))
-
-        self.optim = optim
-
-        defaults = dict(clipping=clipping, eps=eps)
-        defaults = {**defaults, **optim.defaults}
-
-        if not isinstance(ignore_agc, Iterable):
-            ignore_agc = [ignore_agc]
-
-        if model is not None:
-            assert ignore_agc not in [
-                None, []], "You must specify ignore_agc for AGC to ignore fc-like(or other) layers"
-            names = [name for name, module in model.named_modules()]
-
-            for module_name in ignore_agc:
-                if module_name not in names:
-                    raise ModuleNotFoundError(
-                        "Module name {} not found in the model".format(module_name))
-            params = [{"params": list(module.parameters())} for name,
-                          module in model.named_modules() if name not in ignore_agc]
-        
-        else:
-            params = [{"params": params}]
-
-        self.agc_params = params
-        self.eps = eps
-        self.clipping = clipping
-        
-        self.param_groups = optim.param_groups
-        self.state = optim.state
+        raise NotImplementedError
 
         #super(AGC, self).__init__([], defaults)
 
